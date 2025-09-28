@@ -1,3 +1,6 @@
+from src.models.entities.music import Music
+from src.models.repositories.musics_repository import musics_repository
+
 class SongRegisterController:
     def insert(self, new_song_informations: dict) -> dict:
         # Princípio de responsabilidade única
@@ -19,10 +22,19 @@ class SongRegisterController:
             raise Exception("Ano de musica inválido")
 
     def __verify_if_song_already_registered(self, new_song_informations: dict) -> None: # noqa
-        pass
+        new_song_title = new_song_informations["title"]
+        search_response = musics_repository.find_music(new_song_title)
+
+        if search_response is not None:
+            raise Exception("Musica já cadastrada")
 
     def __insert_song(self, new_song_information: dict) -> None:
-        pass
+        new_music = Music(
+            title=new_song_information["title"],
+            artist=new_song_information["artist"],
+            year=int(new_song_information["year"])
+        )
+        musics_repository.insert_music(new_music)
 
     def __format_response(self, new_song_informations: dict) -> dict:
         return {
